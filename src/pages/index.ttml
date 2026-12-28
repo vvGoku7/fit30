@@ -1,0 +1,116 @@
+<view class="wrap">
+<view class="brand" tt:if="{{tab===0}}">减脂大决战</view>
+<view class="row head" tt:if="{{tab!==1}}">
+<view class="touch calendar" tt:if="{{tab!==3}}" bindtap="expand" hover-class="press"><image src="/icons/cal.png"/>{{shortDate}}<view class="chevron"></view></view>
+<view tt:else>计划设置</view>
+<view class="pill" tt:if="{{tab!==3}}" bindtap="page" data-t="3" hover-class="press">{{kg}} kg <image src="/icons/pen.png"/></view>
+</view>
+<view tt:if="{{tab===0}}" class="hero">
+<image src="/pal.png" mode="aspectFit"/><text class="chip">DAY {{i+1}} / 30 · {{kind}}</text>
+<view class="big">{{title}}</view><view>{{aero}}</view>
+<view class="progressline"><view class="meter"><view style="width:{{progress}}%"></view></view><text>{{progress}}%</text></view>
+</view>
+<block tt:if="{{tab!==3}}">
+<view class="row menuDate" tt:if="{{tab===1}}">
+<view class="step {{i===0?'disabled':''}}" data-step="-1" bindtap="moveDate" hover-class="press">‹</view>
+<view class="touch" bindtap="expand" hover-class="press">{{shortDate}} · {{kind}}<view class="chevron"></view></view>
+<view class="step {{i===29?'disabled':''}}" data-step="1" bindtap="moveDate" hover-class="press">›</view>
+</view>
+<view tt:if="{{tab!==1}}" class="week" bindtouchstart="touchStart" bindtouchend="touchEnd">
+<view tt:for="{{week}}" tt:key="j" data-i="{{item.j}}" bindtap="day" hover-class="press" class="day {{item.j===i?'on':''}}"><text>{{item.week}}</text><view class="num">{{item.day}}</view><view tt:if="{{item.done}}" class="dot">✓</view></view>
+</view>
+<view class="row stats" tt:if="{{tab===1}}"><view tt:for="{{stats}}" tt:key="name" class="stat">{{item.name}}<view class="num">{{item.val}}<text>{{item.unit}}</text></view></view></view>
+<view class="warn" tt:if="{{warn}}" bindtap="page" data-t="3">{{warn}} ›</view>
+</block>
+<block tt:if="{{tab===0}}">
+<view class="row heading"><text class="sectionTitle">当天任务</text><view bindtap="expand" hover-class="press" class="link">30 天总览 ›</view></view>
+<view class="card task" data-t="1" bindtap="page" hover-class="press"><view class="badge"><image src="/icons/meal.png"/></view><view class="grow"><view class="bold">餐单 <text tt:if="{{!err}}">{{mealCount}}/4</text></view><view class="truncate">{{nextMeal}}</view></view><text class="arrow">›</text></view>
+<view class="card task" data-t="2" bindtap="page" hover-class="press"><view class="badge blue"><image src="/icons/gym.png"/></view><view class="grow"><view class="bold">训练 <text>{{finished}}/{{tasks.length}}</text></view>{{nextJob}}</view><text class="arrow">›</text></view>
+<button class="bulk" bindtap="check" data-k="all" hover-class="press" disabled="{{done&&!canUndo}}">{{done?(canUndo?'撤销本次打卡':'全部完成 ✓'):'全部打卡'}}</button>
+</block>
+<block tt:if="{{tab===1&&!err}}">
+<view class="row tools"><view class="touch prefBtn" bindtap="editPrefs" hover-class="press">偏好{{prefCount?' · '+prefCount:''}}</view><view class="touch buy" bindtap="shop" hover-class="press"><image src="/icons/bag.png"/>采购</view><view class="touch" tt:if="{{canRestore}}" data-restore="1" bindtap="swap" hover-class="press">还原</view><view class="touch switch" bindtap="swap" hover-class="press"><image src="/icons/swap.png"/>换餐单</view></view>
+<view class="card meal" tt:for="{{meals}}" tt:key="k">
+<view class="row">
+<view class="grow mealhead" bindtap="fold" data-k="{{item.k}}" hover-class="press">
+<image class="dishPic" src="{{item.img}}"/><view class="grow"><view class="bold">{{item.name}}<view class="chevron {{open===item.k?'up':''}}"></view><text>{{item.kcal}} kcal</text></view>
+<view class="truncate">{{item.title}}</view></view>
+</view>
+<view class="hit" aria-label="{{item.name}}{{item.ok?'取消打卡':'打卡'}}" bindtap="check" data-k="{{item.k}}" hover-class="press"><view class="box {{item.ok?'checked':''}}">{{item.ok?'✓':''}}</view></view>
+</view>
+<view class="inside" tt:if="{{open===item.k}}">
+<view class="mealActions">
+<view tt:if="{{item.video}}" class="action videoLink" bindtap="copyRecipe" data-k="{{item.k}}" data-kind="video" hover-class="press">复制抖音链接</view>
+<view class="action articleLink" bindtap="copyRecipe" data-k="{{item.k}}" data-kind="source" hover-class="press">复制图文链接</view>
+<view class="action browse" bindtap="browse" hover-class="press"><image src="/icons/swap.png"/>换这餐</view>
+</view>
+<view class="row nutri" bindtap="nutrition" hover-class="press"><text>本餐营养</text><text class="detail">{{showMacros?'收起明细 −':'查看明细 ＋'}}</text></view>
+<view class="macroRow labels" tt:if="{{showMacros}}"><view class="portion">食材 / 克</view><text>碳水 g</text><text>蛋白质 g</text><text>脂肪 g</text></view>
+<view tt:for="{{item.items}}" tt:for-item="food" tt:key="name" class="macroRow ingredient {{showMacros?'expanded':''}}">
+<view class="portion"><image src="{{food.img}}"/><view>{{food.name}}<view class="weight" tt:if="{{showMacros}}">{{food.g}} g</view></view></view>
+<block tt:if="{{showMacros}}"><text>{{food.carb}}</text><text>{{food.protein}}</text><text>{{food.fat}}</text></block>
+<text tt:else class="amt">{{food.g}} g</text></view>
+<view tt:if="{{showMacros}}" class="macroRow sum"><view class="portion">合计</view><text>{{item.totals.carb}}</text><text>{{item.totals.protein}}</text><text>{{item.totals.fat}}</text></view>
+</view>
+</view>
+</block>
+<block tt:if="{{tab===2}}">
+<view class="row heading">{{title}}<text>{{finished}} / {{tasks.length}}</text></view>
+<view class="card">
+<view tt:for="{{tasks}}" tt:key="k" class="row exercise {{item.ok?'ok':''}}" bindtap="check" data-k="{{item.k}}" hover-class="press">
+<view class="box {{item.ok?'checked':''}}">{{item.ok?'✓':''}}</view><view class="grow">{{item.name}}</view><text>{{item.reps}}</text>
+</view></view>
+</block>
+<block tt:if="{{tab===3}}">
+<view class="card prefCard" bindtap="editPrefs" hover-class="press"><image src="/food/27.png"/><view class="grow">饮食偏好</view><text>{{prefCount?'已选 '+prefCount+' 种':'喜欢吃 / 不喜欢吃'}} ›</text></view>
+<view class="card">
+<label class="row field">体重（kg）<input type="digit" value="{{kg}}" data-k="kg" bindblur="change" confirm-type="done"/></label>
+<picker mode="date" value="{{start}}" bindchange="change" data-k="start"><view class="row field" hover-class="press">开始<text>{{start}} ›</text></view></picker>
+<picker mode="date" value="{{end}}" bindchange="change" data-k="end"><view class="row field" hover-class="press">结束<text>{{end}} ›</text></view></picker>
+</view>
+<view class="card">
+<block tt:for="{{fields}}" tt:key="key">
+<view tt:if="{{index===3}}" class="row field extra" hover-class="press" bindtap="more">有氧与饮食<text>{{more?'收起 −':'更多 ＋'}}</text></view>
+<picker tt:if="{{index<3||more}}" mode="selector" range="{{item.opts}}" value="{{item.n}}" data-k="{{item.key}}" bindchange="change"><view class="row field" hover-class="press">{{item.name}}<text>{{item.opts[item.n]}} ›</text></view></picker>
+</block>
+<label tt:if="{{more}}" class="row field">自定千卡<input type="number" placeholder="自动计算" value="{{target}}" data-k="target" bindblur="change"/></label>
+</view>
+<view class="row field" bindtap="info" hover-class="press">使用说明<text>›</text></view>
+<button bindtap="page" data-t="0" hover-class="press">查看计划</button>
+</block></view>
+<view class="dock"><view tt:for="{{tabs}}" tt:key="*this" data-t="{{index}}" bindtap="page" hover-class="press" class="tab {{tab===index?'active':''}}"><view class="bubble"><image src="/icons/{{icons[index]}}.png"/></view>{{item}}</view></view>
+<view tt:if="{{all||showShop}}" class="mask" bindtap="close">
+<view class="sheet" catchtap="noop"><view class="row heading"><text class="sectionTitle">{{all?'30 天总览':'当日采购'}}</text><view class="hit exit" bindtap="close">✕</view></view>
+<scroll-view scroll-y class="scroll">
+<view class="grid" tt:if="{{all}}"><view tt:for="{{days}}" tt:key="j" data-i="{{item.j}}" bindtap="day" hover-class="press" class="day {{item.j===i?'on':''}}">{{item.date}}<view>{{item.title}}{{item.done?'✓':''}}</view><text tt:if="{{item.high}}">高碳</text></view></view>
+<view tt:else class="shop"><view class="row field" tt:for="{{shopping}}" tt:key="name"><image class="mini" src="{{item.img}}"/><view class="grow">{{item.name}}</view><text>{{item.g}} g</text></view></view>
+</scroll-view></view></view>
+<view class="pref" tt:if="{{editing}}">
+<view class="row prefTitle"><view class="touch" bindtap="cancelPrefs" hover-class="press">取消</view>饮食偏好<view class="touch" bindtap="clearPrefs" hover-class="press">清空</view></view>
+<view class="pair">
+<view class="segment {{mode===1?'like':''}}" bindtap="mode" data-mode="1">喜欢吃 · {{likes}}</view>
+<view class="segment {{mode===-1?'avoid':''}}" bindtap="mode" data-mode="-1">不喜欢吃 · {{dislikes}}</view>
+</view>
+<input class="lookup foodSearch" bindinput="findFood" placeholder="搜索 100 种食材" confirm-type="search"/>
+<scroll-view class="picklist" scroll-y>
+<view tt:if="{{!choices.length}}" class="empty">没有找到这种食材</view>
+<view class="foodGroup" tt:for="{{choices}}" tt:key="label">
+<view class="groupTitle">{{item.label}}</view>
+<view class="tileGrid">
+<view class="tile {{f.value===1?'like':f.value===-1?'avoid':''}}" tt:for="{{item.items}}" tt:for-item="f" tt:key="name" bindtap="choose" data-name="{{f.name}}" hover-class="press"><image src="{{f.img}}"/>{{f.name}}<text tt:if="{{f.value}}">{{f.value===1?'♥':'−'}}</text></view>
+</view></view>
+</scroll-view>
+<button class="apply" bindtap="applyPrefs" hover-class="press">应用到 30 天餐单</button>
+</view>
+<view class="pref" tt:if="{{browsing}}">
+<view class="row prefTitle"><view class="touch cancelBook" bindtap="cancelBrowse" hover-class="press">‹ 返回</view><text>{{slot}}食谱</text><text class="counter">{{results.length}} 道</text></view>
+<view class="searchRow"><input class="lookup" placeholder="搜菜名、食材" bindinput="filter" confirm-type="search"/><view class="videoFilter {{videoOnly?'chosen':''}}" bindtap="videos" hover-class="press">▶ 有视频</view></view>
+<scroll-view class="picklist" scroll-y>
+<view class="empty" tt:if="{{!results.length}}">没有匹配的食谱，试试其他食材</view>
+<view tt:for="{{results}}" tt:key="id" class="option" data-id="{{item.id}}" bindtap="replace" hover-class="press">
+<image class="dishPic" src="{{item.img}}"/>
+<view class="grow"><view class="bookName">{{item.title}}</view><view class="bookMeta">{{item.liked?'♥ ':''}}{{item.video?'▶ 视频 · ':''}}{{item.kcal}} kcal</view></view>
+<text class="choose">{{item.current?'当前':'换入'}}</text>
+</view>
+</scroll-view>
+</view>
